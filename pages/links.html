@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>批量下载 - 懒猫下载扩展</title><link rel="stylesheet" href="ui.css">
+<style>main{max-width:980px;margin:20px auto;padding:0 16px;display:grid;gap:10px}h1{font-size:18px;margin:0}
+.bar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar2 input[type=text]{width:220px}
+.chips button{padding:3px 9px;font-size:12px;margin:2px}.chips button.on{background:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}th{color:var(--mut);font-weight:600}
+td.u{max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}tr:hover td{background:#0a84ff0d}</style></head><body>
+<main>
+  <div class="row"><img src="../icons/icon48.png" width="32"><h1 class="grow">选择要下载到 NAS 的链接</h1><span id="from" class="mut ell" style="max-width:420px"></span></div>
+  <div class="bar2"><input type="text" id="q" placeholder="过滤：文件名 / 地址 / 文字"><label><input type="checkbox" id="filesOnly" checked> 只显示文件</label>
+    <span class="grow"></span><span id="count" class="mut"></span><button id="go">下载选中项到 NAS</button></div>
+  <div class="chips" id="chips"></div>
+  <table><thead><tr><th><input type="checkbox" id="all"></th><th>类型</th><th>文件名</th><th>链接文字</th><th>地址</th></tr></thead><tbody id="rows"></tbody></table>
+  <div id="status"></div>
+</main>
+<script type="module" src="links.js"></script></body></html>

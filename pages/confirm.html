@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>下载文件</title><link rel="stylesheet" href="ui.css">
+<style>body{padding:16px;display:grid;gap:10px}h1{font-size:15px;margin:0}.k{width:52px;flex:none}.url{word-break:break-all;font-size:12px;max-height:48px;overflow:auto}
+.btns{display:flex;gap:8px;margin-top:4px}.btns button{flex:1;padding:9px}</style></head><body>
+<div class="row"><img src="../icons/icon48.png" width="36"><h1 class="grow">下载文件信息</h1></div>
+<div class="row"><span class="k mut">文件名</span><input type="text" id="name"></div>
+<div class="row"><span class="k mut">大小</span><span id="size"></span></div>
+<div class="row" style="align-items:flex-start"><span class="k mut">地址</span><span id="url" class="url mut grow"></span></div>
+<div id="warn" class="mut" style="font-size:12px"></div>
+<label class="row mut"><input type="checkbox" id="remember"> 以后不再询问，直接发送到 NAS</label>
+<div class="btns"><button id="nas">下载到 NAS</button><button id="local" class="sec">本机下载</button><button id="cancel" class="sec">取消</button></div>
+<div id="err" class="bad"></div>
+<script type="module" src="confirm.js"></script></body></html>

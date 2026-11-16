@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>懒猫下载扩展 - 设置</title><link rel="stylesheet" href="ui.css">
+<style>main{max-width:640px;margin:30px auto;display:grid;gap:14px;padding:0 16px}h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 8px}
+label{display:block;margin:8px 0 4px}.inline{display:flex;gap:8px;align-items:center}.inline input[type=text]{width:140px}</style></head><body>
+<main>
+  <div class="row"><img src="../icons/icon48.png" width="40"><h1 class="grow">懒猫下载扩展 设置</h1></div>
+  <div class="card"><h2>懒猫微服</h2>
+    <label>微服名称</label>
+    <div class="inline">https://downloader.<input type="text" id="boxName" placeholder="微服名称">.heiyu.space</div>
+    <div class="row" style="margin-top:10px"><button id="test" class="sec">测试连接</button><button id="login" class="sec">打开下载器登录</button><span id="testRes" class="grow"></span></div>
+    <p class="mut">插件使用你在 Chrome 中的懒猫登录状态。若提示未登录，点「打开下载器登录」登录一次即可。</p>
+  </div>
+  <div class="card"><h2>接管 Chrome 下载（类似 IDM / NDM）</h2>
+    <label><input type="radio" name="mode" value="ask"> 询问：每次弹窗选择 NAS / 本机</label>
+    <label><input type="radio" name="mode" value="auto"> 自动：直接发送到 NAS（失败自动回到本机下载）</label>
+    <label><input type="radio" name="mode" value="off"> 关闭：不接管</label>
+    <label>接管的文件类型（扩展名，空格分隔；留空 = 全部）</label>
+    <textarea id="exts" rows="3"></textarea>
+    <div class="inline" style="margin-top:8px">只接管大于 <input type="number" id="minMB" min="0" style="width:90px"> MB 的文件（0 = 不限）</div>
+    <p class="mut">按住 <b>Alt / Option</b> 点击链接 = 跳过接管，用 Chrome 本机下载。无痕窗口、blob/data 下载不接管。</p>
+  </div>
+  <div class="card"><h2>视频</h2>
+    <label><input type="checkbox" id="sniff"> 嗅探网页中的视频/音频（工具栏图标显示数量）</label>
+    <label><input type="checkbox" id="floating"> 鼠标移到视频上时显示「下载到 NAS」按钮</label>
+    <label>默认视频画质</label>
+    <select id="format" style="width:200px"><option value="best">最佳</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="audio">仅音频</option></select>
+  </div>
+  <div class="row"><button id="save">保存</button><span id="saved" class="ok"></span></div>
+</main>
+<script type="module" src="options.js"></script></body></html>
