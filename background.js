@@ -1,4 +1,4 @@
-import { getSettings, ensureRules, addTask, addMany, extractLinks, normalizeUrl, fileNameOf, providerOf,
+import { getSettings, ensureRules, addTask, addMany, wantsDevice, extractLinks, normalizeUrl, fileNameOf, providerOf,
   listTasks, taskAction, deleteTask, health, baseUrl, errorText } from './lib/api.js';
 
 // =====================================================================
@@ -10,9 +10,13 @@ async function toast(tabId, title, detail = '', ok = true) {
   }
   chrome.notifications.create({ type: 'basic', iconUrl: 'icons/icon128.png', title, message: detail || ' ' }).catch(() => {});
 }
-async function report(tabId, { ok, failed }) {
+const DEVICE_NOTE = '完成后将自动同步到本地';
+async function report(tabId, { ok, failed, toDevice }) {
   if (!ok.length && !failed.length) return toast(tabId, '没有可下载的链接', '', false);
-  if (!failed.length) return toast(tabId, ok.length > 1 ? `已添加 ${ok.length} 个任务到 NAS` : '已添加到 NAS 下载', ok.length === 1 ? (ok[0]?.name || '') : '');
+  if (!failed.length) {
+    const detail = [ok.length === 1 ? (ok[0]?.name || '') : '', toDevice ? DEVICE_NOTE : ''].filter(Boolean).join(' · ');
+    return toast(tabId, ok.length > 1 ? `已添加 ${ok.length} 个任务到 NAS` : '已添加到 NAS 下载', detail);
+  }
   return toast(tabId, ok.length ? `已添加 ${ok.length} 个，失败 ${failed.length} 个` : '添加到 NAS 失败', failed[0].detail, false);
 }
 async function activeTabId() {
@@ -171,7 +175,7 @@ chrome.downloads.onCreated.addListener(item => {
     if (mode === 'auto') return sendIntercepted(info, name);
     pending.set(item.id, info);
     await chrome.storage.session.set({ [`dl:${item.id}`]: info });
-    const w = await chrome.windows.create({ url: `pages/confirm.html?id=${item.id}`, type: 'popup', width: 460, height: 360, focused: true });
+    const w = await chrome.windows.create({ url: `pages/confirm.html?id=${item.id}`, type: 'popup', width: 460, height: 400, focused: true });
     info.windowId = w.id;
     await chrome.storage.session.set({ [`dl:${item.id}`]: info });
   })();
@@ -192,12 +196,13 @@ async function dropLocal(info) {
   try { await chrome.downloads.cancel(info.id); } catch { /* gone */ }
   try { await chrome.downloads.erase({ id: info.id }); } catch { /* gone */ }
 }
-async function sendIntercepted(info, filename) {
+async function sendIntercepted(info, filename, toDevice) {
   const tabId = await activeTabId();
   try {
-    const task = await addTask(info.url, { kind: 'file', filename });
+    const device = await wantsDevice(toDevice);
+    const task = await addTask(info.url, { kind: 'file', filename, toDevice: device });
     await dropLocal(info);
-    await toast(tabId, '已转到 NAS 下载', task?.name || filename);
+    await toast(tabId, '已转到 NAS 下载', [task?.name || filename, device ? DEVICE_NOTE : ''].filter(Boolean).join(' · '));
     return { ok: true };
   } catch (e) {
     await keepLocal(info);
@@ -264,19 +269,19 @@ const handlers = {
     const pageUrl = sender.tab?.url || (id != null ? (await chrome.tabs.get(id).catch(() => null))?.url : '') || '';
     return { media: list, pageUrl, provider: providerOf(pageUrl) };
   },
-  async send({ items, tabId }, sender) {
-    const r = await addMany(items);
+  async send({ items, tabId, toDevice }, sender) {
+    const r = await addMany(items, { toDevice });
     await report(tabId ?? sender.tab?.id, r);
     return r;
   },
   async collectLinks({ tabId }) { return collectLinks(tabId); },
   async confirmInfo({ id }) { return getPending(id); },
-  async confirmChoice({ id, choice, filename, remember }) {
+  async confirmChoice({ id, choice, filename, remember, toDevice }) {
     const info = await getPending(id);
     if (!info) return { ok: false, detail: '下载已结束' };
     await finishPending(id);
-    if (remember) await chrome.storage.sync.set({ interceptMode: 'auto' });
-    if (choice === 'nas') return sendIntercepted(info, filename || info.name);
+    if (remember) await chrome.storage.sync.set({ interceptMode: 'auto', ...(typeof toDevice === 'boolean' ? { saveTarget: toDevice ? 'cloudAndLocal' : 'cloud' } : {}) });
+    if (choice === 'nas') return sendIntercepted(info, filename || info.name, toDevice);
     if (choice === 'local') { await keepLocal(info); return { ok: true }; }
     await dropLocal(info); return { ok: true };
   },

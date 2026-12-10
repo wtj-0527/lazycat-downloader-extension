@@ -9,6 +9,11 @@ label{display:block;margin:8px 0 4px}.inline{display:flex;gap:8px;align-items:ce
     <div class="row" style="margin-top:10px"><button id="test" class="sec">测试连接</button><button id="login" class="sec">打开下载器登录</button><span id="testRes" class="grow"></span></div>
     <p class="mut">插件使用你在 Chrome 中的懒猫登录状态。若提示未登录，点「打开下载器登录」登录一次即可。</p>
   </div>
+  <div class="card"><h2>保存位置</h2>
+    <label><input type="radio" name="target" value="cloud"> 下载到网盘：文件保存在懒猫网盘</label>
+    <label><input type="radio" name="target" value="cloudAndLocal"> 下载到网盘和本地：保存到网盘，完成后由懒猫客户端自动同步到这台电脑</label>
+    <p class="mut">右键菜单、浮动按钮、接管下载都按此设置发送；工具栏面板和下载确认窗口也可临时切换。「网盘和本地」由下载器决定文件名和视频画质。</p>
+  </div>
   <div class="card"><h2>接管 Chrome 下载（类似 IDM / NDM）</h2>
     <label><input type="radio" name="mode" value="ask"> 询问：每次弹窗选择 NAS / 本机</label>
     <label><input type="radio" name="mode" value="auto"> 自动：直接发送到 NAS（失败自动回到本机下载）</label>

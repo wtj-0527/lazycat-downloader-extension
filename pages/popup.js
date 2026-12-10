@@ -7,10 +7,11 @@ let tab;
 function status(text, ok) { const el = $('status'); el.textContent = text || ''; el.className = ok === undefined ? 'mut' : ok ? 'ok' : 'bad'; }
 async function sendItems(items) {
   status('发送中…');
-  const r = await call({ type: 'send', items, tabId: tab?.id });
+  const toDevice = document.querySelector('input[name=target]:checked')?.value === 'cloudAndLocal';
+  const r = await call({ type: 'send', items, tabId: tab?.id, toDevice });
   if (!r?.ok) return status(r?.detail || '失败', false);
   const { ok, failed } = r.data;
-  status(failed.length ? `成功 ${ok.length}，失败 ${failed.length}：${failed[0].detail}` : `已添加 ${ok.length} 个任务`, !failed.length);
+  status(failed.length ? `成功 ${ok.length}，失败 ${failed.length}：${failed[0].detail}` : `已添加 ${ok.length} 个任务${r.data.toDevice ? '，完成后将自动同步到本地' : ''}`, !failed.length);
   if (ok.length) loadTasks();
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -100,6 +101,11 @@ $('opts').onclick = () => chrome.runtime.openOptionsPage();
 
 (async () => {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const { saveTarget } = await chrome.storage.sync.get({ saveTarget: 'cloud' });
+  for (const r of document.querySelectorAll('input[name=target]')) {
+    r.checked = r.value === saveTarget;
+    r.onchange = () => chrome.storage.sync.set({ saveTarget: r.value });
+  }
   ping(); loadPage();
   setInterval(() => { if ($('tasks').classList.contains('on')) loadTasks(); }, 2000);
 })();
