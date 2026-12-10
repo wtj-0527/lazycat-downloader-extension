@@ -1,6 +1,6 @@
 {
   "name": "lazycat-downloader-extension",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "IDM/NDM-style Chrome extension that sends downloads to the LazyCat (懒猫微服) downloader",
   "license": "MIT",

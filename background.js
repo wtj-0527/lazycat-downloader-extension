@@ -10,7 +10,7 @@ async function toast(tabId, title, detail = '', ok = true) {
   }
   chrome.notifications.create({ type: 'basic', iconUrl: 'icons/icon128.png', title, message: detail || ' ' }).catch(() => {});
 }
-const DEVICE_NOTE = '完成后将自动同步到本地';
+const DEVICE_NOTE = '网盘下载完成后将自动下载到本地';
 async function report(tabId, { ok, failed, toDevice }) {
   if (!ok.length && !failed.length) return toast(tabId, '没有可下载的链接', '', false);
   if (!failed.length) {
