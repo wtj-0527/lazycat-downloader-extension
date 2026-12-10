@@ -126,7 +126,7 @@ const check = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAI
   const n1 = logs().filter(l => l.m === 'POST' && l.p === '/api/tasks').length;
   check('K batch links', n1 - n0 >= 4, `${st} (+${n1 - n0})`);
 
-  // M. 下载到网盘和本地: explicit flag, setting default, confirm dialog, error text
+  // M. 经网盘下载到本地: explicit flag, setting default, confirm dialog, error text
   const extPosts = () => logs().filter(l => l.m === 'POST' && /^\/api\/extension\/(\w+\/)?tasks$/.test(l.p));
   const m1 = await opt.evaluate(() => chrome.runtime.sendMessage({ type: 'send', items: [{ url: 'https://example.com/b.iso', kind: 'file', filename: 'x.iso' }], toDevice: true }));
   const mp = extPosts().pop();
@@ -142,7 +142,7 @@ const check = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAI
   await opt.evaluate(() => chrome.runtime.sendMessage({ type: 'send', items: [{ url: 'https://example.com/c.iso', kind: 'file' }], toDevice: false }));
   check('M4 explicit cloud overrides setting', extPosts().length === n3 && logs().filter(l => l.p === '/api/tasks' && l.m === 'POST').length === t0 + 1);
   const md = await opt.evaluate(() => chrome.runtime.sendMessage({ type: 'send', items: [{ url: 'https://example.com/device-unknown.iso', kind: 'file' }] }));
-  check('M5 device_required friendly error', md.ok && md.data.failed[0]?.code === 'device_required' && md.data.failed[0].detail.includes('同步到本地'), md.data?.failed?.[0]?.detail);
+  check('M5 device_required friendly error', md.ok && md.data.failed[0]?.code === 'device_required' && md.data.failed[0].detail.includes('经网盘下载到本地'), md.data?.failed?.[0]?.detail);
   const pop2 = await ctx.newPage();
   await pop2.goto(`chrome-extension://${extId}/pages/popup.html`); await sleep(800);
   check('M6 popup shows saved target', await pop2.isChecked('input[name=target][value=cloudAndLocal]'));
@@ -159,7 +159,7 @@ const check = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAI
   await c3.screenshot({ path: `${TMP}/confirm-target.png` });
   await c3.click('#nasLocal'); await sleep(2000);
   const cp = extPosts().pop();
-  check('M8 confirm dialog -> 网盘和本地', defCloud && cp && JSON.parse(cp.body).url.endsWith('/files/doc.pdf') && JSON.parse(cp.body).download_to_device === true, cp && cp.body);
+  check('M8 confirm dialog -> 经网盘下载到本地', defCloud && cp && JSON.parse(cp.body).url.endsWith('/files/doc.pdf') && JSON.parse(cp.body).download_to_device === true, cp && cp.body);
 
   // L. unauthenticated -> friendly error
   await ctx.clearCookies();

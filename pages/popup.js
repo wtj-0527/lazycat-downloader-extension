@@ -11,7 +11,7 @@ async function sendItems(items) {
   const r = await call({ type: 'send', items, tabId: tab?.id, toDevice });
   if (!r?.ok) return status(r?.detail || '失败', false);
   const { ok, failed } = r.data;
-  status(failed.length ? `成功 ${ok.length}，失败 ${failed.length}：${failed[0].detail}` : `已添加 ${ok.length} 个任务${r.data.toDevice ? '，完成后将自动同步到本地' : ''}`, !failed.length);
+  status(failed.length ? `成功 ${ok.length}，失败 ${failed.length}：${failed[0].detail}` : `已添加 ${ok.length} 个任务${r.data.toDevice ? '，网盘下载完成后将自动下载到本地' : ''}`, !failed.length);
   if (ok.length) loadTasks();
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
