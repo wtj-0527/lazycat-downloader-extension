@@ -155,10 +155,9 @@ const check = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAI
   const popup3 = ctx.waitForEvent('page', { timeout: 8000 });
   await page.click('#pdf');
   const c3 = await popup3; await c3.waitForLoadState(); await sleep(800);
-  const defCloud = await c3.isChecked('input[name=target][value=cloud]');
-  await c3.check('input[name=target][value=cloudAndLocal]');
+  const defCloud = await c3.evaluate(() => document.activeElement?.id === 'nas');
   await c3.screenshot({ path: `${TMP}/confirm-target.png` });
-  await c3.click('#nas'); await sleep(2000);
+  await c3.click('#nasLocal'); await sleep(2000);
   const cp = extPosts().pop();
   check('M8 confirm dialog -> 网盘和本地', defCloud && cp && JSON.parse(cp.body).url.endsWith('/files/doc.pdf') && JSON.parse(cp.body).download_to_device === true, cp && cp.body);
 
