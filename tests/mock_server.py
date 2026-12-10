@@ -29,6 +29,12 @@ class API(http.server.BaseHTTPRequestHandler):
             if '#' in d['url']: return self.send_json(400,{'error':{'code':'invalid_request','message':'fragment'}})
             t={'id':'t%d'%(len(tasks)+1),'name':d.get('filename') or d['url'].split('/')[-1],'source':d['url'],'status':'downloading','total_bytes':1000,'downloaded_bytes':420,'download_speed':2048,'type':d.get('type','')}
             tasks.insert(0,t); return self.send_json(201,t)
+        if p.startswith('/api/extension/') and p.endswith('/tasks') and self.command=='POST':
+            d=json.loads(body or '{}')
+            if not d.get('url'): return self.send_json(400,{'error':{'code':'invalid_request','message':'empty'}})
+            if 'device-unknown' in d['url']: return self.send_json(400,{'error':{'code':'device_required','message':'device'}})
+            t={'id':'t%d'%(len(tasks)+1),'name':d['url'].split('/')[-1],'source':d['url'],'status':'downloading','total_bytes':1000,'downloaded_bytes':0,'download_speed':0,'download_to_device':bool(d.get('download_to_device'))}
+            tasks.insert(0,t); return self.send_json(201,t)
         if p.startswith('/api/tasks/') and self.command=='POST':
             _,_,_,tid,act=p.split('/')
             for t in tasks:

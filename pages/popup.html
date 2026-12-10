@@ -9,11 +9,13 @@ section{display:none;grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:8
 .item{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-radius:8px;min-width:0}
 .item .acts{flex:none}
 .item .acts button{padding:3px 7px;font-size:12px}
+#target{gap:12px;padding:8px 12px 0}#target label{gap:4px}
 #status{min-height:16px;padding:0 12px 10px;font-size:12px}
 footer{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}footer button{flex:1}
 </style></head><body>
 <header><img src="../icons/icon32.png"><b>懒猫下载扩展</b><span id="conn" class="mut"></span><span id="dot"></span></header>
 <nav><button data-tab="page" class="on">当前页面</button><button data-tab="tasks">NAS 任务</button><button data-tab="add">添加链接</button></nav>
+<div id="target" class="row"><span class="mut">保存到</span><label class="row"><input type="radio" name="target" value="cloud"> 下载到网盘</label><label class="row"><input type="radio" name="target" value="cloudAndLocal"> 下载到网盘和本地</label></div>
 <section id="page" class="on">
   <button id="pageVideo">下载此页面视频（自动解析）</button>
   <div id="pageHint" class="mut"></div>
